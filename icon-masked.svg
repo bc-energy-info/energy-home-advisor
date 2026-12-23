@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <!-- Full bleed background (safe zone = 80% = 15px inset on 192) -->
+  <rect width="192" height="192" fill="#16a34a"/>
+
+  <!-- House: roof triangle (shifted slightly lower for safe zone) -->
+  <polygon points="96,32 158,90 34,90" fill="white"/>
+
+  <!-- House: walls -->
+  <rect x="42" y="88" width="108" height="74" fill="white"/>
+
+  <!-- Solar panels -->
+  <rect x="54" y="100" width="32" height="20" rx="3" fill="#4ade80"/>
+  <rect x="94" y="100" width="32" height="20" rx="3" fill="#4ade80"/>
+  <line x1="70" y1="100" x2="70" y2="120" stroke="#16a34a" stroke-width="1.5"/>
+  <line x1="54" y1="110" x2="86" y2="110" stroke="#16a34a" stroke-width="1.5"/>
+  <line x1="110" y1="100" x2="110" y2="120" stroke="#16a34a" stroke-width="1.5"/>
+  <line x1="94" y1="110" x2="126" y2="110" stroke="#16a34a" stroke-width="1.5"/>
+
+  <!-- Door -->
+  <rect x="78" y="130" width="36" height="32" rx="4" fill="#15803d"/>
+
+  <!-- Leaf accent -->
+  <circle cx="148" cy="150" r="20" fill="#86efac"/>
+  <line x1="148" y1="164" x2="148" y2="142" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="141" cy="151" rx="10" ry="6" fill="#4ade80" transform="rotate(-30 141 151)"/>
+  <ellipse cx="155" cy="148" rx="10" ry="6" fill="#4ade80" transform="rotate(30 155 148)"/>
+</svg>

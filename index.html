@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#16a34a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Green Home">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Green Home Advisor</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f4f1;
+    color: #111827;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 18px;
+    color: #15803d;
+    letter-spacing: -0.02em;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 2px;
+    background: #f3f4f6;
+    padding: 3px;
+    border-radius: 8px;
+  }
+
+  .nav-tab {
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    color: #6b7280;
+    border: none;
+    background: none;
+    transition: all 0.15s;
+  }
+
+  .nav-tab.active {
+    background: #fff;
+    color: #111827;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .main {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 36px 20px 60px;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ══════════════════════════
+     SETUP VIEW
+  ══════════════════════════ */
+  .setup-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 680px) {
+    .setup-wrap { grid-template-columns: 1fr; }
+    .setup-preview { display: none; }
+  }
+
+  .setup-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 36px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+
+  .setup-card h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .setup-card .subtitle {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .form-group { margin-bottom: 20px; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b7280;
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 15px;
+    color: #111827;
+    outline: none;
+    transition: border-color 0.15s;
+    background: #fff;
+  }
+
+  .text-input:focus { border-color: #22c55e; box-shadow: 0 0 0 3px #dcfce7; }
+
+  .fuel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .fuel-opt {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 13px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .fuel-opt:hover { border-color: #86efac; background: #f0fdf4; }
+  .fuel-opt.sel { border-color: #22c55e; background: #f0fdf4; color: #15803d; font-weight: 600; }
+  .fuel-icon { font-size: 17px; }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    accent-color: #22c55e;
+    cursor: pointer;
+  }
+
+  .slider-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
+    min-width: 170px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .select-wrap { position: relative; }
+
+  .select-wrap select {
+    width: 100%;
+    padding: 10px 36px 10px 14px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #111827;
+    outline: none;
+    background: #fff;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .select-wrap select:focus { border-color: #22c55e; box-shadow: 0 0 0 3px #dcfce7; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    pointer-events: none;
+    font-size: 13px;
+  }
+
+  .cta-btn {
+    width: 100%;
+    padding: 13px;
+    background: #15803d;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 24px;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: -0.01em;
+  }
+
+  .cta-btn:hover { background: #166534; }
+  .cta-btn:active { transform: scale(0.99); }
+
+  /* Right-side preview panel */
+  .setup-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .preview-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .preview-card h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+
+  .preview-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 14px;
+  }
+
+  .preview-stat:last-child { border-bottom: none; }
+  .preview-stat-label { color: #6b7280; }
+  .preview-stat-val { font-weight: 600; }
+  .green { color: #15803d; }
+  .blue { color: #1d4ed8; }
+  .amber { color: #d97706; }
+
+  .rate-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 13px;
+  }
+
+  .rate-row:last-child { border-bottom: none; }
+  .rate-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .rate-name { color: #6b7280; flex: 1; }
+  .rate-val { font-weight: 600; font-size: 13px; }
+
+  /* ══════════════════════════
+     RESULTS VIEW
+  ══════════════════════════ */
+  .results-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .results-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .results-meta { font-size: 13px; color: #6b7280; margin-top: 3px; }
+
+  .sort-row { display: flex; gap: 6px; align-items: center; }
+  .sort-lbl { font-size: 12px; color: #9ca3af; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .sort-btn {
+    padding: 5px 13px;
+    border-radius: 6px;
+    border: 1.5px solid #e5e7eb;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    background: #fff;
+    color: #374151;
+    transition: all 0.15s;
+  }
+
+  .sort-btn.active { background: #15803d; border-color: #15803d; color: #fff; }
+  .sort-btn:hover:not(.active) { border-color: #86efac; color: #15803d; }
+
+  .insight-box {
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+    border-radius: 10px;
+    padding: 13px 17px;
+    margin-bottom: 18px;
+    font-size: 13.5px;
+    color: #15803d;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+
+  .insight-icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+
+  /* Scenario cards */
+  .scenarios { display: flex; flex-direction: column; gap: 10px; }
+
+  .s-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 46px 1fr 110px 110px 90px 140px;
+    gap: 14px;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border: 1.5px solid transparent;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+
+  .s-card:hover {
+    border-color: #d1fae5;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.09);
+    transform: translateY(-1px);
+  }
+
+  .s-icon {
+    width: 44px;
+    height: 44px;
+    background: #f0fdf4;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    flex-shrink: 0;
+  }
+
+  .s-name { font-weight: 600; font-size: 14.5px; margin-bottom: 2px; }
+  .s-desc { font-size: 12.5px; color: #9ca3af; }
+
+  .metric {
+    text-align: right;
+  }
+
+  .metric-val {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .metric-val.pos { color: #15803d; }
+  .metric-val.neg { color: #dc2626; }
+  .metric-val.co2c { color: #0369a1; }
+
+  .metric-lbl {
+    font-size: 11px;
+    color: #9ca3af;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 2px;
+  }
+
+  .payback { text-align: center; }
+  .pb-num { font-size: 15px; font-weight: 700; color: #111827; }
+  .pb-num.na { color: #d1d5db; }
+  .pb-bar-bg {
+    width: 60px;
+    height: 4px;
+    background: #e5e7eb;
+    border-radius: 2px;
+    margin: 5px auto 0;
+    overflow: hidden;
+  }
+  .pb-bar-fill { height: 100%; border-radius: 2px; background: #22c55e; }
+
+  .verdict {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .v-badge {
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .v-both   { background: #dcfce7; color: #15803d; }
+  .v-carbon { background: #dbeafe; color: #1d4ed8; }
+  .v-dollar { background: #fef9c3; color: #854d0e; }
+  .v-air    { background: #f3e8ff; color: #6b21a8; }
+
+  /* ── Calc breakdown panel ── */
+  .s-wrap { display: flex; flex-direction: column; }
+
+  .s-card.open {
+    border-radius: 12px 12px 0 0;
+    border-color: #bbf7d0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    transform: none;
+  }
+
+  .calc-panel {
+    display: none;
+    background: #f0fdf4;
+    border: 1.5px solid #bbf7d0;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 14px 22px 16px;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 28px;
+    max-width: 620px;
+  }
+
+  .calc-col-hdr {
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 7px;
+  }
+
+  .calc-row-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 0;
+    color: #374151;
+    border-bottom: 1px solid #d1fae5;
+    font-size: 12.5px;
+  }
+
+  .calc-row-item:last-child { border-bottom: none; font-weight: 700; }
+  .calc-row-item .cval { font-weight: 600; white-space: nowrap; }
+  .calc-row-item:last-child .cval { font-weight: 700; }
+
+  .calc-delta-row {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1.5px dashed #86efac;
+    font-size: 13px;
+    color: #374151;
+  }
+
+  .calc-toggle-hint {
+    font-size: 11px;
+    color: #22c55e;
+    margin-top: 3px;
+    user-select: none;
+    display: inline-block;
+  }
+
+  /* Editable upfront cost */
+  .upfront-input {
+    width: 68px;
+    border: none;
+    border-bottom: 1.5px dashed #d1fae5;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: #374151;
+    text-align: right;
+    outline: none;
+    font-family: inherit;
+    padding: 0 1px;
+    cursor: text;
+    display: inline;
+  }
+
+  .upfront-input:focus { border-bottom-color: #22c55e; color: #15803d; }
+
+  .calc-row-item.calc-row-total {
+    font-weight: 700;
+    border-bottom: none;
+    padding-top: 6px;
+    margin-top: 4px;
+    border-top: 1.5px solid #bbf7d0;
+  }
+
+  /* ══════════════════════════
+     MOBILE / PWA
+  ══════════════════════════ */
+  @media (max-width: 720px) {
+    header {
+      padding: 10px 16px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .logo { font-size: 15px; }
+    .nav-tabs { gap: 2px; }
+    .nav-tab { padding: 7px 11px; font-size: 12px; }
+
+    .main { padding: 14px 10px; }
+
+    /* Scenario cards: 3-col grid on mobile */
+    .s-card {
+      grid-template-columns: 36px 1fr 1fr;
+      gap: 5px 10px;
+      padding: 12px 14px;
+    }
+    .s-icon {
+      grid-column: 1;
+      grid-row: 1;
+      font-size: 22px;
+      padding-top: 1px;
+    }
+    /* Name / desc / hint */
+    .s-card > div:nth-child(2) {
+      grid-column: 2 / 4;
+      grid-row: 1;
+    }
+    /* Dollar metric */
+    .s-card > div:nth-child(3) {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    /* CO₂ metric */
+    .s-card > div:nth-child(4) {
+      grid-column: 3;
+      grid-row: 2;
+    }
+    /* Payback */
+    .s-card > div:nth-child(5) {
+      grid-column: 2;
+      grid-row: 3;
+    }
+    /* Verdict badge */
+    .s-card > div:nth-child(6) {
+      grid-column: 3;
+      grid-row: 3;
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: 2px;
+    }
+
+    .metric-val { font-size: 15px; }
+    .metric-lbl { font-size: 10px; }
+    .s-name { font-size: 13px; }
+    .s-desc { font-size: 11px; }
+    .v-badge { font-size: 10.5px; padding: 3px 7px; }
+    .pb-num { font-size: 15px; }
+
+    /* Upfront cost input slightly wider */
+    .upfront-input { width: 72px; font-size: 12px; }
+
+    /* Calc panel: single column on mobile */
+    .calc-grid {
+      grid-template-columns: 1fr !important;
+      max-width: 100%;
+    }
+    .calc-panel { padding: 14px; }
+    .calc-delta-row { font-size: 12px; }
+
+    /* Sort buttons wrap */
+    .sort-row { flex-wrap: wrap; gap: 6px; }
+
+    /* Setup card */
+    .setup-card { padding: 20px; }
+  }
+
+  /* ══════════════════════════
+     REGIONAL VIEW
+  ══════════════════════════ */
+  .region-hdr { margin-bottom: 20px; }
+  .region-hdr h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .region-hdr p { font-size: 14px; color: #6b7280; margin-top: 4px; }
+
+  .r-table-wrap {
+    background: #fff;
+    border-radius: 14px;
+    padding: 8px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    overflow-x: auto;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
+
+  thead th {
+    padding: 10px 18px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  tbody td {
+    padding: 14px 18px;
+    border-bottom: 1px solid #f9fafb;
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.hl td { background: #f0fdf4; }
+  tbody tr:hover td { background: #fafafa; }
+  tbody tr.hl:hover td { background: #ecfdf5; }
+
+  .r-name { font-weight: 700; font-size: 14px; }
+  .r-sub { font-size: 11.5px; color: #9ca3af; margin-top: 1px; }
+
+  .r-rate { font-weight: 600; }
+
+  .co2-bar-row { display: flex; align-items: center; gap: 8px; }
+  .co2-track {
+    width: 56px;
+    height: 5px;
+    background: #e5e7eb;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .co2-fill { height: 100%; border-radius: 3px; }
+  .fill-clean { background: #22c55e; }
+  .fill-mixed { background: #f59e0b; }
+  .fill-dirty { background: #ef4444; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .p-both   { background: #dcfce7; color: #15803d; }
+  .p-carbon { background: #dbeafe; color: #1d4ed8; }
+  .p-modest { background: #fef9c3; color: #854d0e; }
+  .p-loss   { background: #fee2e2; color: #991b1b; }
+</style>
+</head>
+<body>
+
+<!-- PWA install banner (Android Chrome only — hidden by default) -->
+<div id="install-banner" style="display:none;align-items:center;gap:10px;background:#15803d;color:white;
+  padding:10px 16px;font-size:13px;font-weight:600;position:sticky;top:0;z-index:999;
+  box-shadow:0 2px 8px rgba(0,0,0,0.18);">
+  <span style="flex:1">📲 Add Green Home to your home screen for offline access</span>
+  <button onclick="triggerInstall()" style="background:white;color:#15803d;border:none;
+    border-radius:20px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:12px;">Install</button>
+  <button onclick="document.getElementById('install-banner').style.display='none'"
+    style="background:transparent;border:none;color:white;font-size:18px;cursor:pointer;padding:0 4px;line-height:1;">✕</button>
+</div>
+
+<header>
+  <div class="logo">🌱 Green Home Advisor</div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('setup', this)">Setup</button>
+    <button class="nav-tab" onclick="showView('results', this)">My Upgrades</button>
+    <button class="nav-tab" onclick="showView('regions', this)">By Region</button>
+  </nav>
+</header>
+
+<div class="main">
+
+  <!-- ── SETUP ── -->
+  <div class="view active" id="view-setup">
+    <div class="setup-wrap">
+      <div class="setup-card">
+        <h2>Find your best upgrades</h2>
+        <p class="subtitle">Enter your home details to see which upgrades save the most money and carbon.</p>
+
+        <div class="form-group">
+          <label>Location</label>
+          <input class="text-input" type="text" value="Vancouver, BC  V6T 1Z4" placeholder="Postal or zip code">
+        </div>
+
+        <div class="form-group">
+          <label>Current heating fuel</label>
+          <div class="fuel-grid">
+            <div class="fuel-opt sel" onclick="pickFuel(this)"><span class="fuel-icon">🔥</span> Natural gas</div>
+            <div class="fuel-opt" onclick="pickFuel(this)"><span class="fuel-icon">🛢️</span> Heating oil</div>
+            <div class="fuel-opt" onclick="pickFuel(this)"><span class="fuel-icon">⚡</span> Electric</div>
+            <div class="fuel-opt" onclick="pickFuel(this)"><span class="fuel-icon">🧪</span> Propane</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Home size</label>
+          <div class="slider-row">
+            <input type="range" min="50" max="400" value="150"
+              oninput="const v=+this.value; document.getElementById('szv').textContent = v + ' m²  ·  ' + Math.round(v*10.764).toLocaleString() + ' sq ft'">
+            <span class="slider-val" id="szv">150 m²  ·  1,615 sq ft</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Car situation</label>
+          <div class="select-wrap">
+            <select>
+              <option>Gas car · ~15,000 km / year</option>
+              <option>Gas car · ~25,000 km / year</option>
+              <option>Already have an EV</option>
+              <option>No car</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Budget for upgrades (optional)</label>
+          <div class="select-wrap">
+            <select>
+              <option>No limit — show everything</option>
+              <option>Under $5,000</option>
+              <option>$5,000 – $15,000</option>
+              <option>Over $15,000</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="cta-btn" onclick="showView('results', document.querySelectorAll('.nav-tab')[1])">
+          Calculate my savings →
+        </button>
+      </div>
+
+      <div class="setup-preview">
+        <div class="preview-card">
+          <h3>Your local rates</h3>
+          <div class="rate-row"><div class="rate-dot" style="background:#22c55e"></div><div class="rate-name">Electricity (BC Hydro)</div><div class="rate-val green">$0.10–0.15/kWh</div></div>
+          <div class="rate-row"><div class="rate-dot" style="background:#f59e0b"></div><div class="rate-name">Natural gas (FortisBC)</div><div class="rate-val amber">$1.80/GJ</div></div>
+          <div class="rate-row"><div class="rate-dot" style="background:#3b82f6"></div><div class="rate-name">Gasoline (Metro Vancouver)</div><div class="rate-val blue">$1.85/L</div></div>
+        </div>
+        <div class="preview-card">
+          <h3>Grid profile</h3>
+          <div class="preview-stat">
+            <span class="preview-stat-label">CO₂ intensity</span>
+            <span class="preview-stat-val green">15 g / kWh</span>
+          </div>
+          <div class="preview-stat">
+            <span class="preview-stat-label">Source</span>
+            <span class="preview-stat-val">95% hydro</span>
+          </div>
+          <div class="preview-stat">
+            <span class="preview-stat-label">vs. Alberta grid</span>
+            <span class="preview-stat-val green">37× cleaner</span>
+          </div>
+        </div>
+        <div class="preview-card">
+          <h3>Available rebates</h3>
+          <div class="preview-stat">
+            <span class="preview-stat-label">Heat pump (CleanBC)</span>
+            <span class="preview-stat-val green">up to $6,000</span>
+          </div>
+          <div class="preview-stat">
+            <span class="preview-stat-label">HPWH (CleanBC)</span>
+            <span class="preview-stat-val green">$1,000</span>
+          </div>
+          <div class="preview-stat">
+            <span class="preview-stat-label">Insulation (Greener Homes)</span>
+            <span class="preview-stat-val green">up to $5,000</span>
+          </div>
+          <div class="preview-stat">
+            <span class="preview-stat-label">EV (federal iZEV)</span>
+            <span class="preview-stat-val green">up to $5,000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESULTS ── -->
+  <div class="view" id="view-results">
+    <div class="results-topbar">
+      <div>
+        <div class="results-title">Your upgrade recommendations</div>
+        <div class="results-meta">Vancouver, BC · Gas heat · 150 m² · Gas car 15,000 km/yr</div>
+      </div>
+      <div class="sort-row">
+        <span class="sort-lbl">Sort:</span>
+        <button class="sort-btn active" onclick="sort('dollar', this)">$ savings</button>
+        <button class="sort-btn" onclick="sort('carbon', this)">CO₂ saved</button>
+        <button class="sort-btn" onclick="sort('payback', this)">Payback</button>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <span class="insight-icon">💡</span>
+      <div>
+        <strong>BC context:</strong> BC's grid is 95% hydro — the cleanest in North America (~15 g CO₂/kWh). Natural gas is cheap (~$1.80/GJ). This means electrification almost always wins on carbon but rarely saves money — <em>except EVs</em>, where expensive gasoline makes the savings large.
+      </div>
+    </div>
+
+    <div class="scenarios" id="scenario-list"></div>
+  </div>
+
+  <!-- ── REGIONAL ── -->
+  <div class="view" id="view-regions">
+    <div class="region-hdr">
+      <h2>How the same upgrade plays out by region</h2>
+      <p>Your region (BC) is highlighted. The right decision in Texas is often wrong in BC — and vice versa.</p>
+    </div>
+
+    <div class="r-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Region</th>
+            <th>Electricity</th>
+            <th>Gas</th>
+            <th>Grid CO₂</th>
+            <th>EV swap</th>
+            <th>Heat pump</th>
+            <th>Solar PV</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td><div class="r-name">BC 🇨🇦</div><div class="r-sub">BC Hydro · mostly hydro</div></td>
+            <td class="r-rate">$0.10–0.15</td>
+            <td class="r-rate">$1.80/GJ</td>
+            <td>
+              <div class="co2-bar-row">
+                <div class="co2-track"><div class="co2-fill fill-clean" style="width:3%"></div></div>
+                <span>15 g</span>
+              </div>
+            </td>
+            <td><span class="pill p-both">✅✅ Strong win</span></td>
+            <td><span class="pill p-carbon">🌱 Carbon only</span></td>
+            <td><span class="pill p-modest">⚠️ Modest</span></td>
+          </tr>
+          <tr>
+            <td><div class="r-name">Alberta 🇨🇦</div><div class="r-sub">AESO · gas-heavy grid</div></td>
+            <td class="r-rate">$0.17–0.22</td>
+            <td class="r-rate">$2.50/GJ</td>
+            <td>
+              <div class="co2-bar-row">
+                <div class="co2-track"><div class="co2-fill fill-dirty" style="width:100%"></div></div>
+                <span>550 g</span>
+              </div>
+            </td>
+            <td><span class="pill p-both">✅ Dollar win</span></td>
+            <td><span class="pill p-loss">❌ Dollar loss</span></td>
+            <td><span class="pill p-modest">✅ $ ok</span></td>
+          </tr>
+          <tr>
+            <td><div class="r-name">Ontario 🇨🇦</div><div class="r-sub">IESO · TOU rates</div></td>
+            <td class="r-rate">$0.11–0.17</td>
+            <td class="r-rate">$2.20/GJ</td>
+            <td>
+              <div class="co2-bar-row">
+                <div class="co2-track"><div class="co2-fill fill-clean" style="width:20%"></div></div>
+                <span>110 g</span>
+              </div>
+            </td>
+            <td><span class="pill p-both">✅✅ Strong win</span></td>
+            <td><span class="pill p-modest">⚠️ Break-even</span></td>
+            <td><span class="pill p-both">✅ Good</span></td>
+          </tr>
+          <tr>
+            <td><div class="r-name">California 🇺🇸</div><div class="r-sub">PG&E / SCE</div></td>
+            <td class="r-rate">$0.28–0.35</td>
+            <td class="r-rate">$14/GJ</td>
+            <td>
+              <div class="co2-bar-row">
+                <div class="co2-track"><div class="co2-fill fill-mixed" style="width:36%"></div></div>
+                <span>200 g</span>
+              </div>
+            </td>
+            <td><span class="pill p-both">✅ Dollar win</span></td>
+            <td><span class="pill p-both">✅✅ Strong win</span></td>
+            <td><span class="pill p-both">✅✅ Strong win</span></td>
+          </tr>
+          <tr>
+            <td><div class="r-name">Texas 🇺🇸</div><div class="r-sub">ERCOT</div></td>
+            <td class="r-rate">$0.11–0.14</td>
+            <td class="r-rate">$8/GJ</td>
+            <td>
+              <div class="co2-bar-row">
+                <div class="co2-track"><div class="co2-fill fill-mixed" style="width:72%"></div></div>
+                <span>400 g</span>
+              </div>
+            </td>
+            <td><span class="pill p-both">✅✅ Strong win</span></td>
+            <td><span class="pill p-both">✅✅ Strong win</span></td>
+            <td><span class="pill p-both">✅✅ Strong win</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+const SCENARIOS = [
+  {
+    icon: '🚗',
+    name: 'Gas car → Electric vehicle',
+    desc: '15,000 km/yr at $1.85/L vs $0.10/kWh',
+    dollarSaved: 2180,
+    co2Saved: 3240,
+    upfront: 8000,
+    verdict: 'v-both',
+    verdictText: '✅ Wins on both',
+    calc: {
+      cols: [
+        { hdr: 'Before — gas car (10 L / 100 km)', rows: [
+            ['Distance', '15,000 km / yr'],
+            ['Fuel consumption', '1,500 L / yr'],
+            ['Metro Vancouver pump price', '$1.73 / L'],
+            ['Annual fuel cost', '$2,595 / yr'],
+        ]},
+        { hdr: 'After — EV (20 kWh / 100 km)', rows: [
+            ['Distance', '15,000 km / yr'],
+            ['Energy consumption', '3,000 kWh / yr'],
+            ['Blended rate (incl. public charging)', '$0.138 / kWh'],
+            ['Annual charge cost', '$414 / yr'],
+        ]}
+      ],
+      note: `$2,595 − $414 = <strong style="color:#15803d">+$2,181 / yr saved</strong>&ensp;<span style="color:#9ca3af;font-size:11.5px">· $5,000 federal iZEV rebate applied to upfront · insurance &amp; maintenance assumed at parity</span>`
+    }
+  },
+  {
+    icon: '♨️',
+    name: 'Gas furnace → Heat pump',
+    desc: 'Air-source heat pump, 150 m², COP ≈ 3.0',
+    dollarSaved: -190,
+    co2Saved: 4100,
+    upfront: 7500,
+    verdict: 'v-carbon',
+    verdictText: '🌱 Carbon win',
+    calc: {
+      cols: [
+        { hdr: 'Before — gas furnace (80% AFUE)', rows: [
+            ['Heating load', '15,000 kWh thermal / yr'],
+            ['Gas input (÷ 0.80 eff.)', '68 GJ / yr'],
+            ['FortisBC rate (all-in)', '$6.00 / GJ'],
+            ['Annual gas cost', '$408 / yr'],
+        ]},
+        { hdr: 'After — air-source heat pump (COP 3.0)', rows: [
+            ['Same heating load', '15,000 kWh thermal / yr'],
+            ['Electricity (÷ COP 3.0)', '5,100 kWh / yr'],
+            ['BC Hydro blended rate', '$0.117 / kWh'],
+            ['Annual electricity cost', '$597 / yr'],
+        ]}
+      ],
+      note: `$597 − $408 = <strong style="color:#dc2626">−$190 / yr</strong>&ensp;<span style="color:#9ca3af;font-size:11.5px">· Gas would need to reach ~$8.80/GJ (California levels) to break even on dollars</span>`
+    }
+  },
+  {
+    icon: '🏠',
+    name: 'Insulation & air sealing',
+    desc: 'Reduces load — right-sizes all other upgrades',
+    dollarSaved: 360,
+    co2Saved: 500,
+    upfront: 4000,
+    verdict: 'v-dollar',
+    verdictText: '💛 Reliable return',
+    calc: {
+      cols: [
+        { hdr: 'Before — leaky envelope', rows: [
+            ['Space heating (gas)', '100 GJ × $6/GJ = $600 / yr'],
+            ['Cooling + fans (elec.)', '2,500 kWh × $0.117 = $293 / yr'],
+            ['Annual energy total', '$893 / yr'],
+        ]},
+        { hdr: 'After — sealed &amp; insulated', rows: [
+            ['Space heating (−42%)', '58 GJ × $6/GJ = $348 / yr'],
+            ['Cooling + fans (−37%)', '1,580 kWh × $0.117 = $185 / yr'],
+            ['Annual energy total', '$533 / yr'],
+        ]}
+      ],
+      note: `$893 − $533 = <strong style="color:#15803d">+$360 / yr saved</strong>&ensp;<span style="color:#9ca3af;font-size:11.5px">· A tighter envelope also right-sizes a future heat pump, reducing its upfront cost</span>`
+    }
+  },
+  {
+    icon: '☀️',
+    name: 'Solar PV (6 kW)',
+    desc: 'BC Hydro net metering · ~6,500 kWh/yr',
+    dollarSaved: 680,
+    co2Saved: 35,
+    upfront: 12500,
+    verdict: 'v-dollar',
+    verdictText: '💛 Modest $ return',
+    calc: {
+      cols: [
+        { hdr: 'Dollar savings — net metering', rows: [
+            ['Installed capacity', '6 kW'],
+            ['Metro Vancouver sun resource', '1,083 peak sun hrs / yr'],
+            ['Annual generation', '6,500 kWh / yr'],
+            ['BC Hydro credit rate', '$0.1047 / kWh'],
+            ['Annual bill credit', '$680 / yr'],
+        ]},
+        { hdr: 'Why CO₂ savings are tiny', rows: [
+            ['Annual generation', '6,500 kWh / yr'],
+            ['BC grid intensity', '15 g CO₂ / kWh'],
+            ['Gross annual offset', '97.5 kg CO₂'],
+            ['Panel lifecycle CO₂ (amortized)', '−62 kg CO₂ / yr'],
+            ['Net CO₂ saved', '~35 kg CO₂ / yr'],
+        ]}
+      ],
+      note: `<span style="color:#9ca3af;font-size:11.5px">Solar is an expensive way to cut carbon in BC — the grid is already 95% hydro. The same system in California (~$0.32/kWh) would save ~$2,100/yr and avoid ~1.3 t CO₂/yr</span>`
+    }
+  },
+  {
+    icon: '🚿',
+    name: 'Gas water heater → Heat pump',
+    desc: 'Heat pump water heater · ~1,500 kWh/yr',
+    dollarSaved: -45,
+    co2Saved: 820,
+    upfront: 700,
+    verdict: 'v-carbon',
+    verdictText: '🌱 Carbon win',
+    calc: {
+      cols: [
+        { hdr: 'Before — gas water heater (EF 0.65)', rows: [
+            ['Hot water demand', '10.4 GJ thermal / yr'],
+            ['Gas input (÷ 0.65 EF)', '16 GJ / yr'],
+            ['FortisBC rate (all-in)', '$6.00 / GJ'],
+            ['Annual gas cost', '$96 / yr'],
+        ]},
+        { hdr: 'After — heat pump water heater (COP 2.5)', rows: [
+            ['Same heat output', '10.4 GJ thermal / yr'],
+            ['Electricity (÷ COP 2.5)', '1,165 kWh / yr'],
+            ['BC Hydro blended rate', '$0.123 / kWh'],
+            ['Annual electricity cost', '$143 / yr'],
+        ]}
+      ],
+      note: `$143 − $96 = <strong style="color:#dc2626">−$47 / yr</strong>&ensp;<span style="color:#9ca3af;font-size:11.5px">· Worth it when replacing an aging gas unit anyway; $1,000 CleanBC rebate brings net payback to ~15 years</span>`
+    }
+  },
+  {
+    icon: '🍳',
+    name: 'Gas stove → Induction',
+    desc: 'Removes indoor NO₂ · small energy impact',
+    dollarSaved: 12,
+    co2Saved: 48,
+    upfront: 900,
+    verdict: 'v-air',
+    verdictText: '🌬️ Air quality win',
+    calc: {
+      cols: [
+        { hdr: 'Before — gas range', rows: [
+            ['Annual cooking gas', '1.3 GJ / yr'],
+            ['FortisBC rate (all-in)', '$6.00 / GJ'],
+            ['Annual gas cost', '$8 / yr'],
+        ]},
+        { hdr: 'After — induction (87% eff.)', rows: [
+            ['Cooking output', '0.5 GJ thermal / yr'],
+            ['Electricity (÷ 0.87 eff.)', '160 kWh / yr'],
+            ['BC Hydro rate', '$0.117 / kWh'],
+            ['Annual electricity cost', '$19 / yr'],
+        ]}
+      ],
+      note: `Energy costs +$11/yr more, but removing gas avoids ~$23/yr FortisBC minimum charges → <strong style="color:#15803d">+$12 / yr net</strong>&ensp;<span style="color:#9ca3af;font-size:11.5px">· Main win: gas stoves in tight kitchens exceed WHO NO₂ air quality guidelines</span>`
+    }
+  }
+];
+
+SCENARIOS.forEach((s, i) => { s._idx = i; });
+const upfronts = SCENARIOS.map(s => s.upfront);
+let currentSort = 'dollar';
+const openCalcs = new Set();
+
+function renderCalcPanel(s, panelId) {
+  const cols = s.calc.cols.map(col => {
+    const rows = col.rows.map((r, i) => {
+      const cls = i === col.rows.length - 1 ? ' calc-row-total' : '';
+      return `<div class="calc-row-item${cls}"><span>${r[0]}</span><span class="cval">${r[1]}</span></div>`;
+    }).join('');
+    return `<div><div class="calc-col-hdr">${col.hdr}</div>${rows}</div>`;
+  }).join('');
+  const noteHtml = s.calc.note
+    ? `<div class="calc-delta-row">${s.calc.note}</div>`
+    : '';
+  return `<div class="calc-panel" id="${panelId}" onclick="event.stopPropagation()">
+    <div class="calc-grid">${cols}${noteHtml}</div>
+  </div>`;
+}
+
+function renderScenarios(key) {
+  currentSort = key;
+  const list = [...SCENARIOS].sort((a, b) => {
+    if (key === 'dollar')  return b.dollarSaved - a.dollarSaved;
+    if (key === 'carbon')  return b.co2Saved - a.co2Saved;
+    if (key === 'payback') {
+      const pa = a.dollarSaved > 0 ? upfronts[a._idx] / a.dollarSaved : 999;
+      const pb = b.dollarSaved > 0 ? upfronts[b._idx] / b.dollarSaved : 999;
+      return pa - pb;
+    }
+  });
+
+  document.getElementById('scenario-list').innerHTML = list.map(s => {
+    const dSign  = s.dollarSaved >= 0 ? '+' : '';
+    const dClass = s.dollarSaved >= 0 ? 'pos' : 'neg';
+    const co2fmt = s.co2Saved >= 1000
+      ? (s.co2Saved/1000).toFixed(1) + 't'
+      : s.co2Saved + ' kg';
+
+    const cost  = upfronts[s._idx];
+    const pbVal = s.dollarSaved > 0 ? parseFloat((cost / s.dollarSaved).toFixed(1)) : null;
+
+    const pbHtml = pbVal === null
+      ? `<div class="pb-num na">—</div><div style="font-size:11px;color:#d1d5db;margin-top:3px">dollar loss</div>`
+      : `<div class="pb-num">${pbVal} yr</div>
+         <div class="pb-bar-bg">
+           <div class="pb-bar-fill" style="width:${Math.max(5, 100 - pbVal * 4)}%"></div>
+         </div>`;
+
+    const calcId = `cp-${s._idx}`;
+
+    return `
+      <div class="s-wrap">
+        <div class="s-card" onclick="toggleCalc('${calcId}')">
+          <div class="s-icon">${s.icon}</div>
+          <div>
+            <div class="s-name">${s.name}</div>
+            <div class="s-desc">${s.desc} · $<input class="upfront-input" type="text" value="${cost.toLocaleString()}"
+              onclick="event.stopPropagation()"
+              onchange="updateUpfront(${s._idx}, this.value)"
+              title="Edit upfront cost to recalculate payback"> after rebates</div>
+            <div class="calc-toggle-hint" id="${calcId}-hint" onclick="event.stopPropagation();toggleCalc('${calcId}')">▸ See calculation</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val ${dClass}">${dSign}$${Math.abs(s.dollarSaved).toLocaleString()}</div>
+            <div class="metric-lbl">/ year</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val co2c">${co2fmt}</div>
+            <div class="metric-lbl">CO₂ / year</div>
+          </div>
+          <div class="payback">${pbHtml}</div>
+          <div class="verdict"><span class="v-badge ${s.verdict}">${s.verdictText}</span></div>
+        </div>
+        ${renderCalcPanel(s, calcId)}
+      </div>`;
+  }).join('');
+
+  openCalcs.forEach(id => {
+    const panel = document.getElementById(id);
+    if (panel) {
+      panel.style.display = 'block';
+      panel.previousElementSibling.classList.add('open');
+      const hint = document.getElementById(id + '-hint');
+      if (hint) hint.textContent = '▾ Hide calculation';
+    }
+  });
+}
+
+function toggleCalc(id) {
+  const panel = document.getElementById(id);
+  const card  = panel.previousElementSibling;
+  const hint  = document.getElementById(id + '-hint');
+  const open  = panel.style.display === 'block';
+  panel.style.display = open ? 'none' : 'block';
+  card.classList.toggle('open', !open);
+  if (hint) hint.textContent = open ? '▸ See calculation' : '▾ Hide calculation';
+  if (open) openCalcs.delete(id); else openCalcs.add(id);
+}
+
+function updateUpfront(idx, val) {
+  const n = parseInt(val.replace(/[^0-9]/g, ''), 10);
+  if (!isNaN(n) && n >= 0) {
+    upfronts[idx] = n;
+    renderScenarios(currentSort);
+  }
+}
+
+function sort(key, btn) {
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderScenarios(key);
+}
+
+function showView(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'results') renderScenarios(currentSort);
+}
+
+function pickFuel(el) {
+  document.querySelectorAll('.fuel-opt').forEach(f => f.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+renderScenarios('dollar');
+
+// ── PWA: register service worker ──────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // SW unavailable (e.g. file:// or non-HTTPS) — app still works
+    });
+  });
+}
+
+// ── PWA: Android "Add to Home Screen" prompt ──────────────
+let _deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  _deferredInstall = e;
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.style.display = 'flex';
+});
+window.addEventListener('appinstalled', () => {
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.style.display = 'none';
+  _deferredInstall = null;
+});
+
+function triggerInstall() {
+  if (!_deferredInstall) return;
+  _deferredInstall.prompt();
+  _deferredInstall.userChoice.then(() => { _deferredInstall = null; });
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.style.display = 'none';
+}
+</script>
+</body>
+</html>

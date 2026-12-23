@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <!-- Background: rounded green square -->
+  <rect width="192" height="192" rx="38" fill="#16a34a"/>
+
+  <!-- House: roof triangle -->
+  <polygon points="96,28 162,88 30,88" fill="white"/>
+
+  <!-- House: walls -->
+  <rect x="38" y="86" width="116" height="80" fill="white"/>
+
+  <!-- Solar panels on front wall -->
+  <rect x="52" y="98" width="36" height="24" rx="4" fill="#4ade80"/>
+  <rect x="96" y="98" width="36" height="24" rx="4" fill="#4ade80"/>
+  <!-- Panel grid lines -->
+  <line x1="70" y1="98" x2="70" y2="122" stroke="#16a34a" stroke-width="1.5"/>
+  <line x1="52" y1="110" x2="88" y2="110" stroke="#16a34a" stroke-width="1.5"/>
+  <line x1="114" y1="98" x2="114" y2="122" stroke="#16a34a" stroke-width="1.5"/>
+  <line x1="96" y1="110" x2="132" y2="110" stroke="#16a34a" stroke-width="1.5"/>
+
+  <!-- Door -->
+  <rect x="76" y="134" width="40" height="32" rx="5" fill="#15803d"/>
+
+  <!-- Leaf / sprout (bottom-right accent) -->
+  <circle cx="150" cy="152" r="22" fill="#86efac"/>
+  <line x1="150" y1="168" x2="150" y2="140" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="143" cy="153" rx="11" ry="7" fill="#4ade80" transform="rotate(-30 143 153)"/>
+  <ellipse cx="157" cy="150" rx="11" ry="7" fill="#4ade80" transform="rotate(30 157 150)"/>
+</svg>

@@ -1,0 +1,24 @@
+{
+  "name": "Green Home Advisor",
+  "short_name": "Green Home",
+  "description": "Energy upgrade recommendations based on regional electricity rates",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f0fdf4",
+  "theme_color": "#16a34a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-masked.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
